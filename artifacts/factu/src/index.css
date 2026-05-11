@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-border: var(--card-border);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover-border: var(--popover-border);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-border: var(--destructive-border);
+
+  --font-sans: var(--app-font-sans);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+:root {
+  --background: #f8fafc;
+  --foreground: #1e293b;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0b4182;
+  --card: #ffffff;
+  --card-foreground: #1e293b;
+  --card-border: #e2e8f0;
+  --popover: #ffffff;
+  --popover-foreground: #1e293b;
+  --popover-border: #e2e8f0;
+  --primary: #0b4182;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2ff;
+  --secondary-foreground: #0b4182;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #1e293b;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --radius: 15px;
+  --app-font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.dark {
+  --background: #0f172a;
+  --foreground: #e2e8f0;
+  --border: #1e293b;
+  --input: #1e293b;
+  --ring: #60a5fa;
+  --card: #1e293b;
+  --card-foreground: #e2e8f0;
+  --card-border: #1e293b;
+  --popover: #1e293b;
+  --popover-foreground: #e2e8f0;
+  --popover-border: #1e293b;
+  --primary: #60a5fa;
+  --primary-foreground: #0f172a;
+  --secondary: #1e293b;
+  --secondary-foreground: #60a5fa;
+  --muted: #0f172a;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #e2e8f0;
+  --destructive: #7f1d1d;
+  --destructive-foreground: #f87171;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .btn-factu {
+    @apply bg-[#0b4182] text-white hover:bg-[#083265] shadow-sm hover:shadow-md transition-all disabled:bg-[#e2e8f0] disabled:text-[#94a3b8] disabled:cursor-not-allowed dark:bg-[#60a5fa] dark:text-[#0f172a] dark:hover:bg-[#3b82f6] dark:disabled:bg-[#1e293b] dark:disabled:text-[#64748b];
+  }
+  .btn-cancel {
+    @apply bg-[#eef2ff] text-[#0b4182] border border-[#c7d2fe] hover:bg-[#e0e7ff] transition-all dark:bg-[#1e293b] dark:text-[#60a5fa] dark:border-[#3b82f6] dark:hover:bg-[#0f172a];
+  }
+  .btn-confirm-delete {
+    @apply bg-[#0b4182] text-white hover:bg-[#083265] shadow-sm transition-all dark:bg-[#60a5fa] dark:text-[#0f172a] dark:hover:bg-[#3b82f6];
+  }
+}

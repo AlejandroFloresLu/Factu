@@ -1,0 +1,296 @@
+# Prompt para Replit — Sistema FACTU
+
+Build a complete billing web application called **FACTU** for a travel agency. I need you to decide the best architecture, database, and backend approach. I will only describe the **exact visual design** and the **functionalities each module must have**. Replicate both faithfully.
+
+---
+
+## VISUAL DESIGN SYSTEM
+
+### Colors (use these exact values everywhere)
+- **Primary blue:** `#0b4182` — main buttons, active icons, logo
+- **Primary hover:** `#083265`
+- **Page background:** `#f8fafc`
+- **Cards / Sidebar:** `#ffffff`
+- **Dark text:** `#1e293b`
+- **Muted text:** `#64748b`
+- **Card border radius:** `15px`
+
+### Dark mode colors (toggled by user, saved in localStorage)
+- Background: `#0f172a`
+- Cards/Sidebar: `#1e293b`
+- Primary blue becomes: `#60a5fa`
+- Text: `#e2e8f0`, muted: `#94a3b8`
+- Inputs: bg `#0f172a`, border `#334155`
+
+### Font
+`'Segoe UI', system-ui, -apple-system, sans-serif`
+
+### Libraries to use
+- **Bootstrap 5.3** (layout, modals, offcanvas, forms)
+- **Lucide Icons** (via CDN `https://unpkg.com/lucide@latest`)
+
+---
+
+## PAGE LAYOUT (all pages except login)
+
+### Sidebar — fixed left, 280px wide on desktop
+- White background, right border `1px solid #dee2e6`
+- **Top:** calculator icon (white, on `#0b4182` bg, rounded) + text "FACTU" bold
+- **Navigation links** (each with Lucide icon + label, rounded hover):
+  - ⚡ `zap` → **Nueva Factura** → `factura.html` — always shown with pill highlight: bg `#eef2ff`, border `1px solid #c7d2fe`, text `#0b4182`, bold
+  - 📋 `list` → **Ver Facturas** → `facturas-lista.html`
+  - 👥 `users` → **Clientes** → `clientes.html`
+  - 📦 `package` → **Productos** → `productos.html`
+  - ☁️ `upload-cloud` → **Carga Masiva** → `carga-masiva.html`
+- **Link hover:** bg `#f8fafc`, text `#0b4182`, bold
+- **Bottom of sidebar:** user avatar circle (40px, `#0b4182`, white initials) + name bold + role muted + settings button (opens accessibility panel)
+- **On mobile (<992px):** sidebar becomes a Bootstrap offcanvas sliding from the left
+
+### Mobile top bar (visible only <992px, sticky)
+- White bg, bottom border
+- Left: hamburger button + "FACTU" in `#0b4182`
+- Right: settings icon (opens accessibility panel)
+
+### Main content area
+- Left margin 280px on desktop, padding 20px
+- On mobile: no margin, padding 0.875rem
+- Background `#f8fafc`
+
+---
+
+## BUTTON STYLES
+
+| Class | Style |
+|---|---|
+| `.btn-factu` | bg `#0b4182`, white text. Hover: darker + slight lift shadow |
+| `.btn-cancel` | bg `#eef2ff`, text `#0b4182`, border `#c7d2fe`. Never use gray. |
+| `.btn-confirm-delete` | bg `#0b4182`, white text. Never use red for delete confirmation. |
+
+Disabled `.btn-factu`: bg `#e2e8f0`, text `#94a3b8`, `cursor: not-allowed`
+
+---
+
+## TOAST NOTIFICATIONS (global)
+
+Fixed position bottom-right, auto-dismiss after 3.5 seconds, slide-up animation.
+- **Success:** dark bg `#0f172a`, green text `#4ade80`, left border `4px solid #22c55e`
+- **Error:** dark bg `#0f172a`, red text `#f87171`, left border `4px solid #ef4444`
+- **Info:** dark bg `#0f172a`, blue text `#60a5fa`, left border `4px solid #3b82f6`
+- **On mobile:** appears at top center instead of bottom right
+
+---
+
+## ACCESSIBILITY PANEL (offcanvas, slides from right, 300px)
+
+Title: "Personalización" + settings icon. Contains:
+
+1. **Tema** — 2 cards: ☀️ Claro / 🌙 Oscuro
+2. **Tamaño de texto** — 3 cards: A Normal / A Grande / A Máximo
+3. **Contraste** — 2 cards: Normal / Alto
+4. Reset button
+
+Active card style: blue border `#0b4182`, bg `#dbe4ff`, blue text, bold.
+All preferences saved to `localStorage` key `factu_a11y`. Applied immediately on page load to avoid flash.
+
+**High contrast mode:** black/white, 2px borders, no colors.
+**Colorblind simulation** (CSS filters on `<html>`): deuteranopia, protanopia, tritanopia options.
+
+---
+
+## MODULE 1: LOGIN
+
+**Layout:** Split screen on desktop — left half solid `#0b4182`, right half white login card.
+
+**Left panel:**
+- Centered: `layers` Lucide icon (80px) inside glassmorphism box (white 10% opacity, blur)
+- Title "Facturador" white, large
+- Subtitle light blue
+
+**Right panel (login card, max-width 400px, rounded-3xl, shadow):**
+- Title "Bienvenido" + subtitle
+- **Usuario field:** `user` Lucide icon inside input on the left
+- **Contraseña field:** `lock` Lucide icon inside input on the left
+- **Error message:** red bg, red text, `alert-circle` icon, hidden until needed
+- **Submit button:** full width, `#0b4182`, white, "Ingresar al sistema" + `arrow-right` icon, shows spinner while loading
+
+**Behavior:**
+- If user is already logged in → redirect to dashboard
+- On success → save session → go to dashboard
+- On error → show error message, highlight fields in red border
+- On mobile: only shows the card (left panel is hidden)
+
+---
+
+## MODULE 2: DASHBOARD
+
+Simple welcome screen with sidebar. Center content: large calculator icon + "FACTU" text + "Bienvenido al sistema contable", all semi-transparent (placeholder). Show logged-in user's initials in the sidebar avatar.
+
+---
+
+## MODULE 3: FACTURACIÓN (`factura.html`) — most important module
+
+### Header (2 columns)
+**Left card — Company info:**
+- Large avatar "FT" (64px, `#0b4182`)
+- Company name: "Agencia de Viajes FACTU S.A."
+- Address (with map-pin icon)
+- Phone + RUC (with phone icon)
+
+**Right card — Document info (light blue bg):**
+- Radio button toggle: **FACTURA** / **NOTA DE CRÉDITO**
+- Invoice number (e.g. `Nº 001-002-000000104`)
+- When "Nota de Crédito" is selected: show input to paste the original invoice number
+- Emission date (auto-filled with today)
+- Logged-in cashier name
+
+### Client search (3 states, toggle between them)
+1. **Search state:** numeric input (cédula 10 digits or RUC 13 digits) + "Buscar" button
+2. **Not found state:** yellow alert showing the searched ID + "Buscar de nuevo" + "Crear nuevo" buttons
+3. **Selected state:** shows client avatar, name, ID, email + "Cambiar" button
+
+### Products table (invoice items)
+- Search input with autocomplete from product catalog
+- "Añadir" button
+- Table: Description | Quantity (editable) | Unit Price | Total | Delete row
+- Empty state: inbox icon centered
+- Scrollable (max 350px height)
+
+### Payments + Totals panel (2-column card)
+**Left — Payments:**
+- Dropdown: Efectivo 💵 / Transferencia Bancaria 🏦 / Tarjeta Crédito 💳 / Tarjeta Débito 💳 / Cheque ✓ / Depósito 📱
+- Amount input with `$` prefix + Add button
+- List of added payments (each removable)
+
+**Right — Totals:**
+- Subtotal / IVA 15% / **Total** (bold h4)
+- Pagado (blue, 1.1rem)
+- Saldo Restante (orange `#d97706`, 1.1rem)
+
+### Action buttons
+- **Cancelar** (`.btn-cancel`): clears the current invoice
+- **Aprobar** (`.btn-factu`): disabled until client selected + items added + payments cover total. Opens confirmation modal. Shortcut: F12
+- **Anular NC** (`.btn-danger`, hidden by default): only visible in "Nota de Crédito" mode
+
+### New Client modal (opens when client not found)
+Fields: RUC (readonly, auto-filled), First Name, Last Name, Address, Phone (country prefix 🇪🇨 +593 or 🇨🇴 +57 + 10-digit number), Email.
+Validation: names = letters only, phone = digits only.
+Buttons: Cancelar + "Guardar y Usar"
+
+### Confirm Invoice modal
+Shows summary: client name, number of items, total amount.
+Buttons: Cancelar + "Confirmar e Imprimir" (green button)
+
+### Waiting/Paused Invoices panel (offcanvas from bottom)
+- Stores paused invoices so user can work on multiple at once
+- Height auto, max 60vh, rounded top corners
+- Floating button (bottom-left, yellow/warning, pill-shaped): shows count, hidden when empty
+- Each paused invoice can be resumed or discarded
+
+---
+
+## MODULE 4: HISTORIAL DE FACTURAS (`facturas-lista.html`)
+
+**Page header:** "Historial de Facturas" + list icon
+
+**Filters bar (4 fields):**
+1. Date From (date picker)
+2. Date To (date picker)
+3. Status dropdown: Todos / Aprobado / Anulado
+4. Text search (invoice number or client name)
+
+**Table columns:**
+- No. Factura (blue if approved, gray if voided)
+- Fecha (hidden on mobile)
+- Cliente (hidden on small screens)
+- Estado: badge — "Aprobado" (blue badge) or "Anulado" (gray badge)
+- Total: normal if approved, strikethrough if voided
+- Acciones: print button (approved) or view detail button (voided)
+
+**Pagination:** 5 per page, previous/next, record counter
+
+**Voided invoice modal:** dark gray header, shows invoice data, note that it has no fiscal effect
+
+---
+
+## MODULE 5: CLIENTES (`clientes.html`)
+
+**Header:** "Directorio de Clientes" + users icon + "Nuevo Cliente" button
+
+**Search bar:** filters in real time by name, RUC, or email
+
+**Table columns:**
+- Cliente: initials avatar (36px, blue bg) + full name bold
+- Identificación RUC/CC (hidden on mobile)
+- Contacto: phone + email (hidden on small screens)
+- Última Compra: small badge (hidden on mobile)
+- Acciones: edit + delete icon buttons
+
+**Pagination:** 5 per page
+
+**Modals:**
+1. **Nuevo Cliente:** First Name + Last Name (2 cols), RUC, Address, Phone (prefix + number), Email
+2. **Editar Cliente:** Same, but RUC field is locked (readonly + gray bg)
+3. **Eliminar:** small modal with 🗑️ emoji, client name, Cancelar + "Sí, eliminar" (`.btn-confirm-delete`)
+
+**Input rules:** names = letters + Spanish accents only. Phone = digits only, max 10. RUC = digits, 10 or 13 chars.
+
+---
+
+## MODULE 6: PRODUCTOS (`productos.html`)
+
+**Header:** "Inventario Comercial" + package icon + category filter dropdown + "Añadir Producto" button
+
+**Categories:** ALL, VUE (Boletos Aéreos), ALO (Alojamiento), TRA (Traslados), TOU (Tours), PAQ (Paquetes), CRU (Cruceros), SEG (Seguros), ADM (Cargos)
+
+**Table:** Code badge (colored by category) + Description + Price + Edit/Delete buttons
+
+**Category badge colors:**
+VUE=`#0b4182` | ALO=`#15803d` | TRA=`#92400e` | PAQ=`#6d28d9` | CRU=`#0e7490` | SEG=`#b45309` | TOU=`#065f46` | ADM=`#991b1b`
+
+**Modals:**
+1. **Nuevo Producto:** Category, Code (auto-generated if left empty), Description, Price
+2. **Editar Producto:** gradient blue header (`#0b4182 → #1d4ed8`), Code readonly, Description + Price editable
+3. **Eliminar:** same pattern as clients
+
+**Initial product data:**
+```
+VUE-001: Boleto aéreo nacional Económica — $120
+VUE-002: Boleto aéreo nacional Ejecutiva — $250
+VUE-003: Boleto aéreo internacional Económica — $800
+VUE-004: Boleto aéreo internacional Ejecutiva — $1500
+ALO-001: Estancia en hotel nacional Estándar — $60
+ALO-005: Resort todo incluido Nacional — $200
+TRA-001: Alquiler de vehículo Económica — $40
+TRA-004: Traslado privado Aeropuerto-Hotel — $30
+PAQ-001: Paquete turístico nacional Estándar — $350
+PAQ-006: Paquete vacacional Luna de Miel — $1200
+CRU-003: Cabina de crucero Balcón/Suite — $2500
+SEG-002: Póliza asistencia viajero Internacional — $85
+TOU-002: Excursión guiada día completo — $75
+ADM-002: Cargo emisión de boleto (Fee agencia) — $25
+```
+
+---
+
+## MODULE 7: CARGA MASIVA (`carga-masiva.html`)
+
+- Drag & drop zone with dashed border
+- Accepts CSV and XLSX files
+- On drag: blue highlight, scale effect
+- Shows preview table of uploaded data
+- Button to confirm and save the imported products/clients
+
+---
+
+## CRITICAL RULES
+
+1. The "Nueva Factura" sidebar link must always have the blue pill highlight on EVERY page.
+2. "Cancelar" buttons must use `.btn-cancel` (blue tint) — never gray.
+3. Confirm delete buttons must use `.btn-confirm-delete` (solid `#0b4182`) — never red.
+4. Number inputs must block `e`, `E`, `+`, `-` keys.
+5. The Approve button stays disabled until all conditions are met (client + items + full payment).
+6. In "Nota de Crédito" mode: show the original invoice input, hide Aprobar, show Anular NC button.
+7. A11y preferences must be applied before DOM loads (no theme flash).
+8. Toasts auto-dismiss after 3.5s, no close button needed.
+9. All pages must be fully responsive (mobile-first).
+10. Dark mode must work across ALL pages consistently.
